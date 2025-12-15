@@ -1,0 +1,11 @@
+{
+	"id": "agent-client",
+	"name": "Agent Client (Multi-Instance)",
+	"version": "0.4.2-multi",
+	"minAppVersion": "0.15.0",
+	"description": "Chat with AI agents via the Agent Client Protocol. Fork with multi-instance support for Claude, Gemini, Codex panels.",
+	"author": "RAIT-09 (forked by Josh Perry)",
+	"authorUrl": "https://github.com/RAIT-09",
+	"fundingUrl": "https://www.buymeacoffee.com/rait09",
+	"isDesktopOnly": true
+}
