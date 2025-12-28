@@ -1,4 +1,4 @@
-import { Plugin, WorkspaceLeaf, Notice, requestUrl } from "obsidian";
+import { Plugin, WorkspaceLeaf, Notice, requestUrl, Menu } from "obsidian";
 import * as semver from "semver";
 import { ChatView, VIEW_TYPE_CHAT } from "./components/chat/ChatView";
 import {
@@ -104,12 +104,44 @@ export default class AgentClientPlugin extends Plugin {
 
 		const ribbonIconEl = this.addRibbonIcon(
 			"bot-message-square",
-			"Open agent client",
-			(_evt: MouseEvent) => {
+			"Open agent client (right-click for more options)",
+			(evt: MouseEvent) => {
+				// Left click: open/focus existing view
 				void this.activateView();
 			},
 		);
 		ribbonIconEl.addClass("agent-client-ribbon-icon");
+
+		// Right-click context menu for multi-instance support
+		ribbonIconEl.addEventListener("contextmenu", (evt: MouseEvent) => {
+			evt.preventDefault();
+			const menu = new Menu();
+
+			// Add "New Panel" options for each agent
+			const agents = this.getAvailableAgents();
+			for (const agent of agents) {
+				menu.addItem((item) => {
+					item.setTitle(`New ${agent.displayName} panel`)
+						.setIcon("plus")
+						.onClick(() => {
+							void this.activateNewView(agent.id);
+						});
+				});
+			}
+
+			menu.addSeparator();
+
+			// Generic new panel option
+			menu.addItem((item) => {
+				item.setTitle("New panel (current agent)")
+					.setIcon("copy")
+					.onClick(() => {
+						void this.activateNewView();
+					});
+			});
+
+			menu.showAtMouseEvent(evt);
+		});
 
 		this.addCommand({
 			id: "open-chat-view",
@@ -572,45 +604,11 @@ export default class AgentClientPlugin extends Plugin {
 
 	/**
 	 * Check for plugin updates.
-	 * - Stable version users: compare with latest stable release
-	 * - Prerelease users: compare with both latest stable and latest prerelease
+	 * DISABLED: This is a fork - don't check against original repo
 	 */
 	async checkForUpdates(): Promise<boolean> {
-		const currentVersion =
-			semver.clean(this.manifest.version) || this.manifest.version;
-		const isCurrentPrerelease = semver.prerelease(currentVersion) !== null;
-
-		if (isCurrentPrerelease) {
-			// Prerelease user: check both stable and prerelease
-			const [latestStable, latestPrerelease] = await Promise.all([
-				this.fetchLatestStable(),
-				this.fetchLatestPrerelease(),
-			]);
-
-			const hasNewerStable =
-				latestStable && semver.gt(latestStable, currentVersion);
-			const hasNewerPrerelease =
-				latestPrerelease && semver.gt(latestPrerelease, currentVersion);
-
-			if (hasNewerStable || hasNewerPrerelease) {
-				// Prefer stable version notification if available
-				const newestVersion = hasNewerStable
-					? latestStable
-					: latestPrerelease;
-				new Notice(
-					`[Agent Client] Update available: v${newestVersion}`,
-				);
-				return true;
-			}
-		} else {
-			// Stable version user: check stable only
-			const latestStable = await this.fetchLatestStable();
-			if (latestStable && semver.gt(latestStable, currentVersion)) {
-				new Notice(`[Agent Client] Update available: v${latestStable}`);
-				return true;
-			}
-		}
-
+		// Disabled for fork - we don't want to show "update available"
+		// when comparing against the original RAIT-09 repo
 		return false;
 	}
 
