@@ -618,6 +618,11 @@ export class ChatView extends ItemView {
 
 	private renderComponent() {
 		const container = this.containerEl.children[1];
+		// Unmount existing root before creating a new one to prevent multiple roots
+		if (this.root) {
+			this.root.unmount();
+			this.root = null;
+		}
 		container.empty();
 		this.root = createRoot(container);
 		this.root.render(
